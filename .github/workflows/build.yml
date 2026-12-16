@@ -14,6 +14,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install WDK
+        run: |
+          Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/?linkid=2245277" -OutFile wdk.exe
+          Start-Process -Wait -FilePath wdk.exe -ArgumentList "/quiet /norestart"
+
       - name: Build app + loader with CMake
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="/Zc:preprocessor"
