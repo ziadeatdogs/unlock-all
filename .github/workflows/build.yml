@@ -14,24 +14,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v1
+      - name: Setup MSVC
+        # This action automatically configures the environment for cl.exe, link.exe, etc.
+        uses: ilammy/msvc-dev-cmd@v1
 
       - name: Run build.bat release
         run: |
-          # Locate Visual Studio installation path
-          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.Component.MSBuild -property installationPath
-          
-          # Load the VS 2022 environment (sets up cl.exe, link.exe, etc.)
-          & "$env:VS_PATH\VC\Auxiliary\Build\vcvars64.bat" x64
-          
-          # Verify cl.exe is now available
+          # Verify cl.exe is available
           if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
-              Write-Error "cl.exe still not found after loading environment."
+              Write-Error "cl.exe not found after setting up MSVC."
               exit 1
           }
           
-          # Run the build script
           ./build.bat release
 
       - name: Upload Artifacts
