@@ -14,9 +14,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install WDK
-        run: winget install --id Microsoft.WindowsDriverKit.10 --accept-source-agreements --accept-package-agreements
-
       - name: Build app + loader with CMake
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="/Zc:preprocessor"
