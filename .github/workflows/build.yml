@@ -1,24 +1,32 @@
-name: C++ Compile
+name: Build Unlock All
+
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+
       - name: Setup CMake
-        uses: actions/setup-cmake@v2
+        uses: i3h/setup-cmake@v1
+        with:
+          version: 'latest'
+
       - name: Configure CMake
-        run: |
-          cmake -B build -DCMAKE_BUILD_TYPE=Release
-      - name: Build with CMake
-        run: |
-          cmake --build build --config Release
-      - name: Upload Artifact (Optional)
+        run: cmake -B ${{github.workspace}}/build
+
+      - name: Build
+        run: cmake --build ${{github.workspace}}/build --config Release
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: unlock-all-binary
-          path: build/unlock_all  # Adjust path as needed
-
+          name: unlock-all-build
+          path: build/Release/
