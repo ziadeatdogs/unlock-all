@@ -25,6 +25,26 @@ jobs:
 
       - name: Check Git
         run: git --version
+        
+      - name: Check Windows SDK and WDK files
+        shell: pwsh
+        run: |
+          $kits = "${env:ProgramFiles(x86)}\Windows Kits\10"
+          $version = "10.0.26100.0"
+
+          $paths = @(
+            "$kits\Include\$version\km\ntddk.h",
+            "$kits\Include\$version\km\wdm.h",
+            "$kits\Include\$version\shared\ntdef.h",
+            "$kits\Lib\$version\km\x64\ntoskrnl.lib",
+            "$kits\Lib\$version\km\x64\hal.lib",
+            "$kits\build\$version\WindowsDriver.Default.props",
+            "$kits\build\$version\WindowsDriver.Common.targets"
+          )
+
+          foreach ($path in $paths) {
+            Write-Host "$(Test-Path $path) : $path"
+          }
 
       - name: Check MSVC compiler and linker
         shell: pwsh
