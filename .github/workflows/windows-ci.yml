@@ -1,0 +1,46 @@
+
+name: Windows C++ Environment Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  environment:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate Visual Studio
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Check MSBuild
+        run: msbuild -version
+
+      - name: Check CMake
+        run: cmake --version
+
+      - name: Check Git
+        run: git --version
+
+      - name: Check MSVC
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" `
+            -latest -products '*' -property installationPath
+
+          Write-Host "Visual Studio: $vs"
+
+      - name: Check Windows SDK
+        shell: pwsh
+        run: |
+          Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" -Directory |
+            Select-Object -ExpandProperty Name
+
+      - name: Check WDK targets
+        shell: pwsh
+        run: |
+          Test-Path "${env:ProgramFiles(x86)}\Windows Kits\10\build"
