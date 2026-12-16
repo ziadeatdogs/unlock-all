@@ -17,3 +17,4 @@ I actually didnt intend to post anything else for r6, but i dont really care any
 Im also not pretending to be the one who discovered this exploit. this method has been known on uc for a long time. Ive simply updated it, and i hope it works on every QB. If it doesnt, just fix it yourself
 
 To use it, grab the driver from my `lifusbounce` repo, or use your own. Enjoy!
+"# unlock-all" 
