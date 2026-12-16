@@ -1,33 +1,36 @@
-name: Build Unlock All
+name: Build
 
 on:
   push:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   build:
-    runs-on: windows-latest
-
+    runs-on: windows-2022
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup MSVC
-        # This action sets up cl.exe and the environment
-        uses: ilammy/msvc-dev-cmd@v1
+      - name: Install WDK
+        run: winget install --id Microsoft.WindowsDriverKit.10 --accept-source-agreements --accept-package-agreements
 
-      - name: Run build.bat release
+      - name: Build app + loader with CMake
         run: |
-          # Set the preprocessor flag to enable 'not', 'and', etc.
-          $env:CXXFLAGS = "/Zc:preprocessor /std:c++17"
-          
-          # Run the build script
-          ./build.bat release
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="/Zc:preprocessor"
+          cmake --build build --config Release --parallel
 
-      - name: Upload Artifacts
+      - name: Build driver with msbuild
+        run: |
+          msbuild driver/driver.vcxproj /p:Configuration=Release /p:Platform=x64 /m /v:m /nologo
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: unlock-all-build
-          path: bin/
+          name: r6-unlock-all
+          path: |
+            build/Release/unlockall.exe
+            build/Release/loader.exe
+            driver/Release/lifus.sys
