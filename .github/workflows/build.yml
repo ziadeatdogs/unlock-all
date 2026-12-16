@@ -15,15 +15,15 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup MSVC
+        # This action sets up cl.exe and the environment
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Run build.bat release
         run: |
-          # Set environment variables to force C++17 and preprocessor mode
+          # Set the preprocessor flag to enable 'not', 'and', etc.
           $env:CXXFLAGS = "/Zc:preprocessor /std:c++17"
-          $env:CPPFLAGS = "/Zc:preprocessor /std:c++17"
           
-          # Run the build
+          # Run the build script
           ./build.bat release
 
       - name: Upload Artifacts
