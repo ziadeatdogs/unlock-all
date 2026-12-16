@@ -14,10 +14,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install WDK
-        run: |
-          Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/?linkid=2245277" -OutFile wdk.exe
-          Start-Process -Wait -FilePath wdk.exe -ArgumentList "/quiet /norestart"
+      - name: Install WDK via Chocolatey
+        run: choco install windowsdriverkit10 -y
 
       - name: Build app + loader with CMake
         run: |
