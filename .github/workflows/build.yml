@@ -14,19 +14,27 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup CMake
-        uses: i3h/setup-cmake@v1
-        with:
-          version: 'latest'
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v1
 
       - name: Configure CMake
         run: cmake -B ${{github.workspace}}/build
 
-      - name: Build
+      - name: Build Main App
         run: cmake --build ${{github.workspace}}/build --config Release
 
-      - name: Upload artifacts
+      - name: Build Kernel Driver
+        # This builds the driver.sln inside the 'driver' folder
+        run: msbuild ${{github.workspace}}\driver\driver.sln /p:Configuration=Release /p:Platform=x64
+
+      - name: Upload Main Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: unlock-all-build
+          name: unlock-all-app
           path: build/Release/
+
+      - name: Upload Driver Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: unlock-all-driver
+          path: driver/x64/Release/
