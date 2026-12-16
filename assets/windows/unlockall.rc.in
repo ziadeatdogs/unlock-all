@@ -1,6 +1,6 @@
 #include <windows.h>
 #include "Resource.h"
-1 RT_MANIFEST "@R6_MANIFEST@"
+2 RT_MANIFEST "@R6_MANIFEST@"
 font_menu RCDATA "@R6_PROJECT_ROOT@/assets/fonts/menu.ttf"
 
 1 VERSIONINFO
