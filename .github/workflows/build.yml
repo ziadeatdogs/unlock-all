@@ -1,4 +1,4 @@
-name: Build Unlock All
+name: Build Unlock All & Driver
 
 on:
   push:
@@ -24,8 +24,11 @@ jobs:
         run: cmake --build ${{github.workspace}}/build --config Release
 
       - name: Build Kernel Driver
-        # This builds the driver.sln inside the 'driver' folder
-        run: msbuild ${{github.workspace}}\driver\driver.sln /p:Configuration=Release /p:Platform=x64
+        # This uses the WDK build environment to compile the driver correctly
+        run: |
+          cd ${{github.workspace}}\driver
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          msbuild /p:Configuration=Release /p:Platform=x64 unlockall_driver.vcxproj
 
       - name: Upload Main Artifacts
         uses: actions/upload-artifact@v4
