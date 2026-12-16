@@ -40,7 +40,36 @@ jobs:
           Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" -Directory |
             Select-Object -ExpandProperty Name
 
+
       - name: Check WDK targets
         shell: pwsh
         run: |
-          Test-Path "${env:ProgramFiles(x86)}\Windows Kits\10\build"
+          $kits = "${env:ProgramFiles(x86)}\Windows Kits\10"
+
+          Write-Host "Checking WDK build directory..."
+
+          if (!(Test-Path "$kits\build")) {
+            Write-Error "WDK build directory not found."
+            exit 1
+          }
+
+          Write-Host "`nAvailable WDK versions:"
+          Get-ChildItem "$kits\build" -Directory |
+            Select-Object -ExpandProperty Name
+
+          Write-Host "`nChecking driver build targets..."
+
+          $version = "10.0.26100.0"
+          $targets = @(
+            "WindowsDriver.Default.props",
+            "WindowsDriver.Common.targets",
+            "WindowsDriver.KernelMode.CX.targets"
+          )
+
+          foreach ($target in $targets) {
+            $path = "$kits\build\$version\$target"
+            Write-Host "$target : $(Test-Path $path)"
+          }
+
+          Write-Host "`nWDK directory check complete."
+
