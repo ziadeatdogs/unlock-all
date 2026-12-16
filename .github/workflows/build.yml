@@ -15,18 +15,15 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup MSVC
-        # This action configures the environment for cl.exe and link.exe
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Run build.bat release
         run: |
-          # Verify cl.exe is available
-          if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
-              Write-Error "cl.exe not found after setting up MSVC."
-              exit 1
-          }
+          # Set environment variable to ensure C++17 features are enabled
+          $env:CXXFLAGS = "/Zc:__cplusplus /std:c++17"
+          $env:CPPFLAGS = "/Zc:__cplusplus /std:c++17"
           
-          # Run the build script
+          # Run the build
           ./build.bat release
 
       - name: Upload Artifacts
