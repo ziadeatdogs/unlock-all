@@ -14,11 +14,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Locate Visual Studio
+        id: vswhere
+        run: |
+          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.Component.MSBuild -property installationPath
+          echo "VS_PATH=$vsPath" >> $env:GITHUB_ENV
+
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v1
 
-      - name: Run build.bat
+      - name: Run build.bat release
         run: |
+          # Load the VS 2022 environment variables (sets up cl.exe path)
+          & "$env:VS_PATH\VC\Auxiliary\Build\vcvars64.bat"
+          # Run the build script
           ./build.bat release
 
       - name: Upload Artifacts
