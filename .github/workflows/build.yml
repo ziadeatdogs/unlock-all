@@ -14,19 +14,23 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Locate Visual Studio
-        id: vswhere
-        run: |
-          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.Component.MSBuild -property installationPath
-          echo "VS_PATH=$vsPath" >> $env:GITHUB_ENV
-
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v1
 
       - name: Run build.bat release
         run: |
-          # Load the VS 2022 environment variables (sets up cl.exe path)
-          & "$env:VS_PATH\VC\Auxiliary\Build\vcvars64.bat"
+          # Locate Visual Studio installation path
+          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.Component.MSBuild -property installationPath
+          
+          # Load the VS 2022 environment (sets up cl.exe, link.exe, etc.)
+          & "$env:VS_PATH\VC\Auxiliary\Build\vcvars64.bat" x64
+          
+          # Verify cl.exe is now available
+          if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
+              Write-Error "cl.exe still not found after loading environment."
+              exit 1
+          }
+          
           # Run the build script
           ./build.bat release
 
