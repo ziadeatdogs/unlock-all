@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup MSVC
-        # This action automatically configures the environment for cl.exe, link.exe, etc.
+        # This action configures the environment for cl.exe and link.exe
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Run build.bat release
@@ -26,6 +26,7 @@ jobs:
               exit 1
           }
           
+          # Run the build script
           ./build.bat release
 
       - name: Upload Artifacts
